@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info With Haseeb</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-pink: #ff0055;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --border-glow: rgba(0, 210, 255, 0.5);
+            --remix-speed: 3s;
+        }
+
+        /* --- REMIX ANIMATION (Sync for all elements) --- */
+        @keyframes globalRemix {
+            0% { border-color: #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); color: #00d2ff; }
+            33% { border-color: #ff0055; box-shadow: 0 0 15px rgba(255, 0, 85, 0.5); color: #ff0055; }
+            66% { border-color: #00ff44; box-shadow: 0 0 15px rgba(0, 255, 68, 0.5); color: #00ff44; }
+            100% { border-color: #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); color: #00d2ff; }
+        }
+
+        /* Applying the animation when remix is active */
+        .remix-active .main-container,
+        .remix-active .btn,
+        .remix-active .top-bar,
+        .remix-active .profile-img,
+        .remix-active .tech-badge,
+        .remix-active h2 {
+            animation: globalRemix var(--remix-speed) linear infinite !important;
+        }
+
+        .dj-mode { --remix-speed: 0.8s !important; }
+
+        /* --- WELCOME SCREEN --- */
+        #welcome-screen {
+            position: fixed; inset: 0; background: radial-gradient(circle, #0a0a0a 0%, #000 100%); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: all 1s ease-in-out; overflow: hidden;
+        }
+
+        .welcome-content { text-align: center; position: relative; z-index: 10; }
+        .welcome-logo { width: 150px; border-radius: 50%; border: 4px solid var(--neon-blue); box-shadow: 0 0 30px var(--neon-blue); }
+        .loading-text { color: #fff; font-size: 1.5rem; margin-top: 15px; letter-spacing: 5px; font-weight: 900; }
+        
+        .progress-box { width: 280px; margin-top: 25px; }
+        .progress-container { width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; border: 1px solid var(--neon-blue); }
+        .progress-bar { height: 100%; width: 0%; background: var(--neon-blue); transition: width 0.1s; }
+        .hide-welcome { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+        /* --- Main UI --- */
+        body { background: #000; color: white; font-family: 'Poppins', sans-serif; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding-bottom: 20px; }
+        #bg-canvas { position: fixed; inset: 0; z-index: -1; }
+        
+        .top-bar {
+            width: 90%; max-width: 800px; margin-top: 15px; padding: 12px 20px;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border: 1.5px solid var(--neon-blue); border-radius: 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100;
+        }
+
+        .main-container {
+            width: 90%; max-width: 440px; margin-top: 30px; padding: 25px;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(20px);
+            border: 2px solid var(--neon-blue); border-radius: 25px;
+            text-align: center; z-index: 10;
+        }
+
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--neon-blue); margin-bottom: 15px; }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1.5px solid var(--neon-blue);
+            color: #fff; padding: 14px 10px; border-radius: 12px; 
+            cursor: pointer; font-size: 0.72rem; font-weight: 700; 
+            text-decoration: none; display: flex; align-items: center; 
+            justify-content: center; gap: 8px; text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn:hover { background: var(--neon-blue); color: #000 !important; transform: translateY(-3px); }
+        .btn-full { grid-column: span 2; }
+
+        .tech-stack-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 25px; }
+        .tech-badge { font-size: 0.7rem; font-weight: bold; padding: 6px 15px; border-radius: 20px; background: rgba(0,0,0,0.5); border: 1px solid var(--neon-blue); display: flex; align-items: center; gap: 5px; }
+        
+        #visualizer { display: none; justify-content: center; align-items: flex-end; height: 20px; gap: 3px; margin-top: 15px; }
+        .bar { width: 3px; background: var(--neon-blue); animation: bounce 0.5s infinite alternate; }
+        @keyframes bounce { from { height: 4px; } to { height: 18px; } }
+
+        .footer { margin-top: 15px; font-size: 0.65rem; color: #666; letter-spacing: 2px; }
+    </style>
+</head>
+<body id="body-tag">
+
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <img src="https://image2url.com/r2/default/images/1770590681294-42a11dad-8db8-4de6-99a0-91b50de23fa3.png" class="welcome-logo">
+            <div class="loading-text">Info With Haseeb</div>
+            <div class="progress-box">
+                <div class="progress-container"><div class="progress-bar" id="load-bar"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="top-bar">
+        <div id="time-display" style="font-weight: bold;">00:00:00</div>
+        <div style="font-size: 0.65rem;">Info With Haseeb</div>
+        <div id="date-display">DATE</div>
+    </div>
+
+    <div class="main-container">
+        <img src="https://image2url.com/r2/default/images/1770590681294-42a11dad-8db8-4de6-99a0-91b50de23fa3.png" class="profile-img">
+        <h2 style="letter-spacing: 2px; font-size: 1.2rem; margin: 0;"> Follow Our Channels For Updates</h2>
+        
+        <div class="btn-grid">
+            <a href="https://whatsapp.com/channel/0029Vb5qnK2HbFUyftE5UP1X" class="btn"><i class="fab fa-whatsapp"></i> CHANNEL 1</a>
+            <a href="https://whatsapp.com/channel/0029VaxTIEH1CYoSV4sZmq37" class="btn"><i class="fab fa-whatsapp"></i> CHANNEL 2</a>
+            <a href="https://t.me/MHMODSOFC" class="btn"><i class="fab fa-telegram"></i> Telegram Channel </a>
+            <a href="https://t.me/+hGeH_XxtHyRiNGRk" class="btn"><i class="fab fa-telegram"></i> Telegram Group </a>
+            
+            <a href="https://youtube.com/@mhmodsofc?si=jqbp-k9YrsSqrlkl" class="btn"><i class="fab fa-youtube"></i> YouTube Channel</a>
+            <a href="https://www.youtube.com/@earnwithhaseeb47" class="btn"><i class="fab fa-youtube"></i> YouTube Channel 2l</a>
+            
+            
+            <a href="https://www.instagram.com/chhaseeb847" class="btn"><i class="fab fa-instagram"></i> My Insta Id </a>
+            
+            <a href="https://www.tiktok.com/@x_hasi1?_r=1&_t=ZN-93lJUtQHos2" class="btn"><i class="fab fa-instagram"></i> My TikTok Id </a>
+            
+            <a href="https://chat.whatsapp.com/DaqLQ7PgVpqEC6wMkFy5n2?mode=gi_t" class="btn btn-full"><i class="fas fa-user-shield"></i> Chat With Me On WhatsApp</a>
+            <a href="https://chat.whatsapp.com/DaqLQ7PgVpqEC6wMkFy5n2?mode=gi_t" class="btn btn-full"><i class="fas fa-user-shield"></i> Chat With Me On WhatsApp</a>
+        </div>
+
+        <div id="visualizer">
+            <div class="bar" style="animation-delay: 0s"></div>
+            <div class="bar" style="animation-delay: 0.2s"></div>
+            <div class="bar" style="animation-delay: 0.4s"></div>
+        </div>
+    </div>
+
+    <div class="tech-stack-container">
+        <span class="tech-badge"><i class="fab fa-html5"></i> HTML</span>
+        <span class="tech-badge"><i class="fab fa-css3-alt"></i> CSS</span>
+        <span class="tech-badge"><i class="fab fa-js"></i> JS</span>
+        <span class="tech-badge"><i class="fab fa-node-js"></i> NODE</span>
+    </div>
+
+    <div class="footer">Powerd By Hasi</div>
+    
+    <audio id="player" loop><source id="audio-source" src="https://files.catbox.moe/3wo1yt.mpeg" type="audio/mpeg"></audio>
+
+    <script>
+        const songs = ["https://files.catbox.moe/3wo1yt.mpeg", "https://files.catbox.moe/mgpjdo.mpeg", "https://files.catbox.moe/lrav2j.mpeg"];
+        let sIdx = 0;
+
+        function changeSong() {
+            sIdx = (sIdx + 1) % songs.length;
+            const player = document.getElementById('player');
+            document.getElementById('audio-source').src = songs[sIdx];
+            player.load();
+            if(document.getElementById('audio-status').innerText === "ON") player.play();
+        }
+
+        function toggleAudio() {
+            const p = document.getElementById('player');
+            const bt = document.getElementById('body-tag');
+            const vis = document.getElementById('visualizer');
+            if(p.paused) {
+                p.play(); vis.style.display="flex"; 
+                document.getElementById('audio-status').innerText="ON";
+                bt.classList.add('remix-active'); 
+            } else {
+                p.pause(); vis.style.display="none"; 
+                document.getElementById('audio-status').innerText="OFF";
+                bt.classList.remove('remix-active'); 
+                bt.classList.remove('dj-mode');
+            }
+        }
+
+        function toggleDJMode() {
+            const bt = document.getElementById('body-tag');
+            const djBtn = document.getElementById('dj-btn');
+            if(!bt.classList.contains('remix-active')) { alert("Turn ON Music First!"); return; }
+            if(bt.classList.contains('dj-mode')) {
+                bt.classList.remove('dj-mode');
+                djBtn.innerHTML = '<i class="fas fa-compact-disc"></i> COLO REMIX';
+            } else {
+                bt.classList.add('dj-mode');
+                djBtn.innerHTML = '<i class="fas fa-stop-circle"></i> COLO STOP';
+            }
+        }
+
+        window.addEventListener('load', () => {
+            let w = 0;
+            const bar = document.getElementById('load-bar');
+            const int = setInterval(() => {
+                w += 5;
+                if (w >= 100) {
+                    clearInterval(int);
+                    setTimeout(() => document.getElementById('welcome-screen').classList.add('hide-welcome'), 500);
+                }
+                bar.style.width = w+'%';
+            }, 50);
+        });
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let bgMode = 0; let particles = []; let columns = [];
+
+        function init() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            particles = []; for(let i=0; i<60; i++) particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*2, vx:Math.random()*1-0.5, vy:Math.random()*1-0.5});
+            columns = Array(Math.floor(canvas.width/18)).fill(1);
+        }
+
+        function changeBackground() { bgMode = (bgMode + 1) % 4; ctx.clearRect(0,0,canvas.width, canvas.height); }
+
+        function draw() {
+            ctx.fillStyle = bgMode === 1 ? 'rgba(0,0,0,0.05)' : 'rgba(0,0,0,0.2)';
+            ctx.fillRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = '#00d2ff';
+            if(bgMode === 0) { 
+                particles.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill(); p.x += p.vx; p.y += p.vy; if(p.x<0 || p.x>canvas.width) p.vx*=-1; if(p.y<0 || p.y>canvas.height) p.vy*=-1; });
+            } else if(bgMode === 1) { 
+                ctx.font = "15px monospace"; columns.forEach((y, x) => { ctx.fillText(Math.floor(Math.random()*10), x*18, y*18); if(y*18 > canvas.height && Math.random() > 0.98) columns[x] = 0; columns[x]++; });
+            } else if(bgMode === 2) { 
+                ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 0.2; for(let i=0; i<canvas.width; i+=40) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke(); } for(let i=0; i<canvas.height; i+=40) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(canvas.width,i); ctx.stroke(); }
+            } else { for(let i=0; i<30; i++) ctx.fillRect(Math.random()*canvas.width, Math.random()*canvas.height, 2, 2); }
+            requestAnimationFrame(draw);
+        }
+
+        setInterval(() => { document.getElementById('time-display').innerText = new Date().toLocaleTimeString(); }, 1000);
+        document.getElementById('date-display').innerText = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short' });
+        window.onresize = init; init(); draw();
+    </script>
+    
+</body>
+</html>
